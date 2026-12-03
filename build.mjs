@@ -1,6 +1,7 @@
 // Build app.js from src/ — mirrors the hand pipeline exactly.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { indexablePaths, sitemapXml, robotsTxt } from './sitemap.mjs';
 
 const order = ['1', '2', '3', '4', '5', '6', '7', '8_inline'];
 const concat = order.map(n => readFileSync(`src/${n}.jsx`, 'utf8') + '\n;\n').join('');
@@ -37,4 +38,8 @@ copyFileSync('terms.html', 'dist/terms/index.html');
 // patients before they authorize the app. noindex, and deliberately no GTM/analytics.
 mkdirSync('dist/chartwatch/terms', { recursive: true });
 copyFileSync('chartwatch-terms.html', 'dist/chartwatch/terms/index.html');
-console.log('build complete: dist/app.js + dist/index.html + dist/{meet,connect,connect/beta,connect/v2,connect/admin,connect/about,privacy,terms,chartwatch/terms}/index.html');
+// sitemap.xml (indexable pages only) + robots.txt pointing at it. See sitemap.mjs.
+const indexable = indexablePaths(f => readFileSync(f, 'utf8'));
+writeFileSync('dist/sitemap.xml', sitemapXml(indexable));
+writeFileSync('dist/robots.txt', robotsTxt());
+console.log('build complete: dist/app.js + dist/index.html + dist/{meet,connect,connect/beta,connect/v2,connect/admin,connect/about,privacy,terms,chartwatch/terms}/index.html + dist/sitemap.xml (' + indexable.length + ' URLs) + dist/robots.txt');
