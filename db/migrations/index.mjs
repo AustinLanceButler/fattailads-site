@@ -6,5 +6,6 @@ import * as m0004 from './0004_conv_labels_all_conversions.mjs';
 import * as m0005 from './0005_store_dims.mjs';
 import * as m0006 from './0006_delivery_depth.mjs';
 import * as m0007 from './0007_aot_riffle_feeds.mjs';
+import * as m0008 from './0008_riffle_linkedin_feed.mjs';
 
-export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005, m0006, m0007];
+export const MIGRATIONS = [m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008];
