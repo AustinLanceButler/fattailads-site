@@ -1,8 +1,9 @@
 // POST /api/admin/ingest — operator entry point for the ads warehouse.
 // Auth: `Authorization: Bearer $INGEST_ADMIN_SECRET`. Body: { action, ...params }.
 //
-//   probe            → what the stored credentials can see (Google MCC clients, Meta
-//                      ad accounts, TikTok advertisers, Microsoft campaigns per configured account) + env flags
+//   probe            → what the stored credentials can see (Google MCC clients, every Google
+//                      identity's reachable accounts and the route each warehouse account resolves to,
+//                      Meta ad accounts, TikTok advertisers, Microsoft campaigns per configured account) + env flags
 //   seed             → { seed: {...} } upsert clients / ad_accounts / sheet_feeds / stores /
 //                      market_aliases / market_rollups / campaign_name_rules / conversion_labels (see db/seed.example.json)
 //   run              → { platform, account_id?, from?, to?, snapshots? } one ingest pass
@@ -16,7 +17,7 @@ import { allowMethods, readBody, sendError, sendJson } from '../_lib/http.mjs';
 import { requireAdminSecret } from '../_lib/cron-auth.mjs';
 import { wh, exec, applySeed, listAccounts } from '../_lib/warehouse.mjs';
 import { runPlatform } from '../_lib/ingest/run.mjs';
-import { probeAccess } from '../_lib/ingest/google-ads.mjs';
+import { probeAccess, discoverGoogle, resolveGoogleRoute } from '../_lib/ingest/google-ads.mjs';
 import { probeMeta } from '../_lib/ingest/meta.mjs';
 import { probeLinkedIn } from '../_lib/ingest/linkedin.mjs';
 import { probeTikTok } from '../_lib/ingest/tiktok.mjs';
@@ -95,6 +96,17 @@ async function probe(q) {
   out.migrations = migrations;
   out.accounts = accounts.map((a) => ({ platform: a.platform, account_id: a.account_id, label: a.label, enabled: a.enabled, parent_id: a.parent_id, timezone: a.timezone }));
   try { out.google = { mcc_clients: await probeAccess() }; } catch (err) { out.google = { error: err.message }; }
+  try {
+    const d = await discoverGoogle({ force: true });
+    out.google.identities = d.identities;
+    out.google.discovery_errors = d.errors;
+    out.google.routes = [];
+    for (const a of accounts.filter((x) => x.platform === 'google' && x.enabled)) {
+      // q = null: report only, don't write the remembered route from a probe.
+      try { const r = await resolveGoogleRoute(null, a); out.google.routes.push({ account_id: a.account_id, label: a.label, credential: r.credential, login_customer_id: r.login_customer_id, source: r.source }); }
+      catch (err) { out.google.routes.push({ account_id: a.account_id, label: a.label, error: err.message }); }
+    }
+  } catch (err) { out.google.discovery_error = err.message; }
   if (env.META_ADS_TOKEN) { try { out.meta = await probeMeta(); } catch (err) { out.meta = { error: err.message }; } } else out.meta = { skipped: 'META_ADS_TOKEN not set' };
   try { out.linkedin = await probeLinkedIn(); } catch (err) { out.linkedin = { error: err.message }; }
   try { out.tiktok = await probeTikTok(); } catch (err) { out.tiktok = { error: err.message }; }

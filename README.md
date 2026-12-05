@@ -112,7 +112,7 @@ Funnel.io".
 
 | Piece | Where |
 |---|---|
-| Google Ads (searchStream GAQL, MCC login, FTA's stored token) | `api/_lib/ingest/google-ads.mjs` |
+| Google Ads (searchStream GAQL; identity + login-customer-id resolved per account at run time) | `api/_lib/ingest/google-ads.mjs`, `api/_lib/ingest/google-access.mjs` |
 | Microsoft Advertising (Reporting v13 REST + Campaign Management for shared budget pools) | `api/_lib/ingest/microsoft-ads.mjs` |
 | Meta Marketing API (Graph insights + campaign/ad-set budgets) | `api/_lib/ingest/meta.mjs` |
 | TikTok API for Business v1.3 (campaign + ad-group daily reports, reach / video depth, optional pixel events) | `api/_lib/ingest/tiktok.mjs` |
@@ -137,6 +137,17 @@ Environment variables (in addition to the connect ones):
 | `CLICKUP_API_TOKEN`, `ALERT_CLICKUP_LIST_ID` | Where feed-health opens deduplicated alert tasks |
 | `GOOGLE_ADS_DEVELOPER_TOKEN` | Optional; only if the Ads API starts requiring one on reporting calls |
 | `CONNECT_GOOGLE_ADS_MCC`, `FTA_MSADS_DEVELOPER_TOKEN`, `DATABASE_URL`, `CRON_SECRET` | Already present; reused |
+
+Google Ads access is resolved per account on every run, so an account doesn't need its
+manager or identity hand-set. The runner tries, in order: the route that last worked
+(`ad_accounts.config.google_route`, written back automatically), the configured route
+(`config.credential`, default `google`, plus `parent_id`, default the FTA MCC), then every
+route discovered by calling `customers:listAccessibleCustomers` for each stored Google
+identity (`GOOGLE_ADS_IDENTITIES`, default `google,google_personal`) and walking each root's
+`customer_client` hierarchy. Permission and credential failures move on to the next
+route; only when none works does the run fail, with every attempt in the error, which is
+what feed-health alerts on. `config.fixed_route: true` pins an account to its configured
+route. `probe` reports each identity's reach and the route every account resolves to.
 
 Bring-up: `probe` (what the stored tokens can see) → `seed` with a filled-in copy of
 `db/seed.example.json` → `scripts/backfill.sh` per account → `archive_funnel` per Funnel tab
