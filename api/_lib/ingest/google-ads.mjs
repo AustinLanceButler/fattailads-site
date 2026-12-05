@@ -1,13 +1,15 @@
 // api/_lib/ingest/google-ads.mjs — Google Ads → ads.* (campaign-level daily metrics,
 // per-conversion-action rows, budget snapshots). Same call shape as
-// api/_lib/agency-links.mjs: FTA's stored refresh token, login-customer-id = the
-// FTA MCC, no developer token (set GOOGLE_ADS_DEVELOPER_TOKEN only if the API
-// starts demanding one).
+// api/_lib/agency-links.mjs: a stored refresh token plus a login-customer-id, no
+// developer token (set GOOGLE_ADS_DEVELOPER_TOKEN only if the API starts demanding one).
+// Which identity and login-customer-id each account uses is resolved at run time by
+// google-access.mjs (last good route → configured route → discovered routes).
 
 import { accessToken } from '../fta-credentials.mjs';
 import { upsert, syncCampaigns } from '../warehouse.mjs';
 import { todayIn } from '../dates.mjs';
 import { fetchRetry } from './http.mjs';
+import { candidateRoutes, pickRoute, discoverRoutes, rememberRoute, GOOGLE_IDENTITIES } from './google-access.mjs';
 
 const ADS_VERSION = process.env.GOOGLE_ADS_API_VERSION || 'v25';
 export const mccId = () => String(process.env.CONNECT_GOOGLE_ADS_MCC || '673-311-0705').replace(/\D/g, '');
@@ -15,7 +17,7 @@ export const mccId = () => String(process.env.CONNECT_GOOGLE_ADS_MCC || '673-311
 // credential: which stored identity to call as — 'google' (FTA) by default, or
 // 'google_personal' for white-label accounts (ad_accounts.config.credential).
 export async function googleAds(customerId, path, body, { loginCustomerId, credential = 'google' } = {}) {
-  const token = await accessToken(credential === 'google_personal' ? 'google_personal' : 'google');
+  const token = await accessToken(['google', 'google_personal', ...GOOGLE_IDENTITIES()].includes(credential) ? credential : 'google');
   const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'login-customer-id': String(loginCustomerId || mccId()).replace(/\D/g, '') };
   if (process.env.GOOGLE_ADS_DEVELOPER_TOKEN) headers['developer-token'] = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
   const r = await fetchRetry(`https://googleads.googleapis.com/${ADS_VERSION}/customers/${String(customerId).replace(/\D/g, '')}/${path}`,
@@ -55,15 +57,64 @@ export async function probeAccess() {
   }));
 }
 
+// customers:listAccessibleCustomers for one stored identity → ['1234567890', ...].
+export async function listAccessible(credential) {
+  const token = await accessToken(credential);
+  const headers = { authorization: `Bearer ${token}` };
+  if (process.env.GOOGLE_ADS_DEVELOPER_TOKEN) headers['developer-token'] = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
+  const r = await fetchRetry(`https://googleads.googleapis.com/${ADS_VERSION}/customers:listAccessibleCustomers`, { headers }, { label: 'googleAds listAccessibleCustomers' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(adsErrorMessage(j, r.status)), { code: 'google_ads', status: r.status });
+  return (j.resourceNames || []).map(idOf);
+}
+
+// Every account under one accessible root (the root itself is level 0).
+export async function listClients(credential, root) {
+  const rows = await gaql(root, `SELECT customer_client.id, customer_client.level, customer_client.manager, customer_client.status
+    FROM customer_client`, { loginCustomerId: root, credential });
+  return rows.map((r) => ({ id: String(r.customerClient.id), level: Number(r.customerClient.level) || 0, manager: !!r.customerClient.manager, status: r.customerClient.status }));
+}
+
+export const discoverGoogle = (opts) => discoverRoutes({ listAccessible, listClients }, opts);
+
+// Resolve the route for one account and remember it. Returns { credential,
+// login_customer_id, source, attempts }. Discovery only runs when the remembered and
+// configured routes both fail.
+export async function resolveGoogleRoute(q, account) {
+  const check = (route) => gaql(account.account_id, 'SELECT customer.id FROM customer LIMIT 1', { loginCustomerId: route.login_customer_id, credential: route.credential });
+  let picked;
+  try {
+    picked = await pickRoute(candidateRoutes(account, { defaultMcc: mccId() }), check);
+  } catch (err) {
+    if (err.code !== 'no_route' || (account.config && account.config.fixed_route)) throw err;
+    const { map } = await discoverGoogle();
+    const tried = new Set(err.attempts.map((a) => `${a.credential}|${a.login_customer_id}`));
+    const fresh = candidateRoutes(account, { defaultMcc: mccId(), discovered: map }).filter((r) => !tried.has(`${r.credential}|${r.login_customer_id}`));
+    try {
+      picked = await pickRoute(fresh, check);
+      picked.attempts = [...err.attempts, ...picked.attempts];
+    } catch (err2) {
+      if (err2.code !== 'no_route') throw err2;
+      const all = [...err.attempts, ...err2.attempts];
+      const summary = all.map((a) => `${a.credential}@${a.login_customer_id} (${a.source}): ${a.error}`).join(' | ');
+      const none = fresh.length ? '' : ' No stored identity lists this account in listAccessibleCustomers or any manager hierarchy.';
+      throw Object.assign(new Error(`no stored Google identity can reach this account.${none} Tried: ${summary}`.slice(0, 900)), { code: 'no_route', status: 403, attempts: all });
+    }
+  }
+  if (q && picked.route.source !== 'last_good') await rememberRoute(q, account, picked.route).catch((e) => console.error('[google-access] remember failed', e.message));
+  return { ...picked.route, attempts: picked.attempts };
+}
+
 // Pull one account for [from, to]. Returns { rows, conversions, campaigns } counts.
 //   snapshots: also refresh campaign/budget/conversion-action dimensions and write
 //   today's budget snapshot (daily runs: true; historical backfill chunks: false).
 export async function ingestGoogle(q, account, from, to, { snapshots = true, runId = null } = {}) {
   const cid = account.account_id;
-  const login = account.parent_id || mccId();
   const today = todayIn(account.timezone || 'America/New_York');
-  const opts = { loginCustomerId: login, credential: (account.config && account.config.credential) || 'google' };
-  const out = { rows: 0, conversions: 0, campaigns: 0, budgets: 0 };
+  const route = await resolveGoogleRoute(q, account);
+  const opts = { loginCustomerId: route.login_customer_id, credential: route.credential };
+  const out = { rows: 0, conversions: 0, campaigns: 0, budgets: 0,
+    route: { credential: route.credential, login_customer_id: route.login_customer_id, source: route.source, failed_attempts: route.attempts.length } };
 
   if (snapshots) {
     // Current campaign + budget state (all non-removed campaigns, with or without spend).
