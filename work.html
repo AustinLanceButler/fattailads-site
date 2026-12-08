@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+
+<!-- Consent Mode v2 default — reads the same localStorage key the main site's banner writes -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+(function () {
+  function mapConsent(r) {
+    function g(b) { return b ? 'granted' : 'denied'; }
+    return {
+      ad_storage: g(r && r.advertising),
+      ad_user_data: g(r && r.advertising),
+      ad_personalization: g(r && r.advertising),
+      analytics_storage: g(r && r.analytics),
+      functionality_storage: g(r && r.functional),
+      personalization_storage: g(r && r.functional),
+      security_storage: 'granted'
+    };
+  }
+  var stored = null;
+  try { stored = JSON.parse(localStorage.getItem('fta_cookie_consent') || 'null'); } catch (e) {}
+  var d = mapConsent(stored);
+  if (!stored) { d.wait_for_update = 500; }
+  gtag('consent', 'default', d);
+  window.addEventListener('fta:consent-updated', function (e) { gtag('consent', 'update', mapConsent(e.detail)); });
+})();
+</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KFF7DGR5');</script>
+<!-- End Google Tag Manager -->
+
+<title>What we do — Fat Tail Ads</title>
+<meta name="description" content="Fat Tail Ads connects your real business outcomes to Google, Microsoft and Meta, then manages the media against them.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+
+<style>/* ============================================================
+   FAT TAIL ADS — Core tokens (mirrored from the main site)
+   ============================================================ */
+:root {
+  --paper-0:  #FBF8F3;
+  --paper-1:  #F5F1E8;
+  --paper-2:  #EAE4D6;
+  --paper-3:  #D8D0BD;
+
+  --ink-0:    #14120E;
+  --ink-1:    #2A2720;
+  --ink-2:    #5C564A;
+  --ink-3:    #8A8576;
+  --ink-4:    #B5AF9F;
+
+  --vermillion-50:  #FBEDE5;
+  --vermillion-100: #F5D4C2;
+  --vermillion-300: #E89169;
+  --vermillion-500: #C8502A;  /* brand primary */
+  --vermillion-700: #8E3516;
+  --vermillion-900: #4A1B0A;
+
+  --bg:        var(--paper-0);
+  --fg:        var(--ink-0);
+  --fg-body:   var(--ink-1);
+  --fg-muted:  var(--ink-2);
+  --fg-subtle: var(--ink-3);
+  --border:    var(--paper-3);
+  --accent:        var(--vermillion-500);
+  --accent-hover:  var(--vermillion-700);
+  --accent-soft:   var(--vermillion-50);
+
+  --font-display: "Fraunces", "Times New Roman", Georgia, serif;
+  --font-sans:    "Inter Tight", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:    "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+
+  --t-mono-xs: 11px;
+  --t-base:    15px;
+  --t-lg:      20px;
+
+  --w-regular: 400;
+  --w-medium:  500;
+  --w-semi:    600;
+
+  --lh-tight:  1.05;
+  --lh-snug:   1.2;
+  --lh-normal: 1.45;
+
+  --tr-tighter: -0.03em;
+  --tr-tight:   -0.01em;
+  --tr-wider:    0.12em;
+
+  --r-1: 2px;
+  --r-2: 4px;
+
+  --shadow-2: 0 2px 0 rgba(20,18,14,0.03), 0 4px 10px rgba(20,18,14,0.06);
+  --shadow-3: 0 8px 28px -12px rgba(20,18,14,0.22);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg-body);
+  font-family: var(--font-sans);
+  font-size: var(--t-base);
+  line-height: var(--lh-normal);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; }
+::selection { background: var(--vermillion-100); color: var(--ink-0); }
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 40px); }
+
+/* ── Top bar (same as /meet) ─────────────────────────── */
+header.top { border-bottom: 0.5px solid var(--paper-3); background: var(--paper-0); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13px;
+  color: var(--ink-0); letter-spacing: -0.005em; text-transform: uppercase; text-decoration: none; }
+.brand .tag { font-family: var(--font-mono); font-size: 9px; color: var(--ink-2); font-weight: 500;
+  letter-spacing: 0.14em; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--paper-3); }
+.top-link { font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); letter-spacing: 0.08em;
+  text-transform: uppercase; text-decoration: none; }
+.top-link:hover { color: var(--ink-0); }
+
+/* ── Hero ────────────────────────────────────────────── */
+.hero { padding: clamp(36px, 6vw, 64px) 0 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: var(--t-mono-xs); font-weight: var(--w-medium);
+  letter-spacing: var(--tr-wider); text-transform: uppercase; color: var(--fg-muted); }
+h1 { font-family: var(--font-display); font-weight: var(--w-medium); font-size: clamp(32px, 6vw, 50px);
+  letter-spacing: var(--tr-tighter); line-height: 1.04; color: var(--ink-0); margin: 12px 0 16px;
+  font-variation-settings: "opsz" 120, "SOFT" 30; max-width: 20ch; }
+.lede { font-family: var(--font-display); font-size: clamp(17px, 2.1vw, 20px); line-height: 1.45;
+  color: var(--fg-body); max-width: 60ch; margin: 0; font-variation-settings: "opsz" 72; }
+.lede em { color: var(--ink-0); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; padding: 4px 9px;
+  border-radius: var(--r-1); background: var(--paper-2); color: var(--ink-1); }
+.chip.tail { background: var(--vermillion-50); color: var(--vermillion-700); border: 1px solid var(--vermillion-100); }
+
+/* ── Sections ────────────────────────────────────────── */
+section.block { margin-top: 34px; }
+h2 { font-family: var(--font-mono); font-size: var(--t-mono-xs); font-weight: var(--w-medium);
+  letter-spacing: var(--tr-wider); text-transform: uppercase; color: var(--fg-muted);
+  margin: 0 0 10px; padding-bottom: 8px; border-bottom: 0.5px solid var(--paper-3); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
+th { text-align: left; font-family: var(--font-mono); font-size: 10px; font-weight: var(--w-medium);
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding: 0 12px 6px 0; }
+td { vertical-align: top; padding: 9px 12px 9px 0; border-top: 0.5px solid var(--paper-2); }
+td:first-child { font-weight: var(--w-semi); color: var(--ink-0); white-space: nowrap; }
+td.price { color: var(--fg-muted); }
+.result { font-weight: var(--w-semi); color: var(--ink-0); }
+.result .num { color: var(--vermillion-700); }
+.sub { display: block; color: var(--fg-muted); font-size: 13px; margin-top: 2px; }
+
+/* ── Results + chart ─────────────────────────────────── */
+.proof { display: block; }
+.chart { background: #fff; border: 1px solid var(--paper-3); border-radius: var(--r-2); padding: 14px 16px 12px; margin: 14px 0 0; }
+.chart .cap { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-2); margin: 0 0 8px; line-height: 1.35; }
+.bars { display: grid; gap: 6px; max-width: 600px; }
+.bar-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.bar-track { display: flex; align-items: center; gap: 8px; }
+.bar { display: block; height: 18px; }
+.bar.before { background: var(--ink-4); }
+.bar.after { background: var(--accent); }
+.bar-val { font-family: var(--font-mono); font-size: 12px; color: var(--ink-1); white-space: nowrap; }
+.bar-val.strong { font-weight: 600; color: var(--vermillion-700); }
+.chart .foot { font-size: 12px; color: var(--fg-muted); margin: 8px 0 0; line-height: 1.35; }
+
+/* ── CTA + footer ────────────────────────────────────── */
+.cta { margin: 34px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: var(--w-semi);
+  font-size: 15px; padding: 11px 18px; border-radius: var(--r-2); }
+.btn:hover { background: var(--accent-hover); }
+.cta .alt { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
+.cta .alt a { color: var(--vermillion-700); border-bottom: 1px solid var(--vermillion-100); text-decoration: none; }
+.sig { font-size: 13px; color: var(--fg-muted); margin: 0 0 56px; }
+
+footer.bot { border-top: 0.5px solid var(--paper-3); }
+footer.bot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-top: 22px; padding-bottom: 40px; }
+.foot-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 12px;
+  color: var(--ink-1); text-transform: uppercase; letter-spacing: -0.005em; }
+.muted { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.print-only { display: none; }
+
+@media (max-width: 700px) {
+  .brand .tag { display: none; }
+  td:first-child { white-space: normal; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tr { padding: 12px 0; border-top: 0.5px solid var(--paper-2); }
+  td { border: 0; padding: 2px 0; }
+  td:first-child { font-size: 15px; margin-bottom: 2px; }
+  td.result { margin-top: 6px; }
+  td.price { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; margin-top: 4px; }
+  .bar-row { grid-template-columns: 84px 1fr; }
+}
+
+/* ── One-page PDF (US Letter) ────────────────────────── */
+@page { size: letter; margin: 0.45in 0.5in; }
+@media print {
+  html, body { background: #fff; font-size: 11.5px; }
+  .wrap { max-width: none; padding: 0; }
+  header.top { border-bottom: 0.5px solid var(--paper-3); }
+  header.top .wrap { padding: 0 0 8px; }
+  .top-link, footer.bot, .cta .alt.web-only { display: none; }
+  .hero { padding: 14px 0 0; }
+  h1 { font-size: 28px; margin: 6px 0 8px; max-width: none; letter-spacing: -0.02em; }
+  .lede { font-size: 13px; line-height: 1.4; max-width: none; }
+  .chips { margin-top: 10px; }
+  .chip { font-size: 9.5px; padding: 3px 7px; }
+  section.block { margin-top: 12px; }
+  h2 { margin-bottom: 4px; padding-bottom: 5px; }
+  table { font-size: 11px; }
+  td { padding: 4px 10px 4px 0; }
+  .sub { font-size: 10.5px; }
+  .chart { padding: 8px 12px; margin-top: 8px; }
+  .bars { max-width: 480px; gap: 4px; }
+  .bar { height: 13px; }
+  .bar-row { font-size: 11px; }
+  .bar-val { font-size: 10.5px; }
+  .chart .cap { margin-bottom: 4px; }
+  .chart .foot { font-size: 10px; }
+  .cta { margin: 12px 0 4px; }
+  .btn { padding: 7px 12px; font-size: 12px; }
+  .sig { margin: 0; font-size: 11px; }
+  .print-only { display: inline; }
+  section, tr, .chart { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KFF7DGR5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://fattailads.com/" aria-label="Fat Tail Ads home">
+      <span id="fta-monogram"></span>
+      Fat&nbsp;Tail&nbsp;Ads
+      <span class="tag">Performance&nbsp;Media&nbsp;Consultancy</span>
+    </a>
+    <a class="top-link" href="https://fattailads.com/">fattailads.com&nbsp;&#8599;</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">What we do</span>
+    <h1>Your ad platforms should know which leads became customers.</h1>
+    <p class="lede">Google, Microsoft and Meta bid for whatever you tell them counts. If they can&rsquo;t see which leads signed, booked or bought, they find more of the wrong ones. Fat Tail Ads connects your real outcomes (<em>qualified quotes, funded accounts, store visits, signed cases</em>) to the platforms, then manages the media against them. One senior person, hands-on, working directly with you.</p>
+    <div class="chips">
+      <span class="chip">B2B hardware sold through quotes</span>
+      <span class="chip">Multi-location franchisees</span>
+      <span class="chip">Credit unions</span>
+      <span class="chip">Law firms</span>
+      <span class="chip tail">$20K&ndash;$150K/mo in search + social</span>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Results</h2>
+    <div class="proof">
+      <table>
+        <thead><tr><th>Client</th><th>What we connected</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Industrial &amp; medical<br>PC maker</td>
+            <td>Qualified HubSpot leads sent back to Google as offline conversions; a Tag Manager fix on the main lead forms</td>
+            <td class="result">Enhanced Conversions coverage <span class="num">0% &rarr; ~80%</span><span class="sub">Bidding chases engineer quote requests, not form spam</span></td>
+          </tr>
+          <tr>
+            <td>Quick-lube franchisee,<br>dozens of stores</td>
+            <td>Store-level search managed against store visits and car counts, not clicks</td>
+            <td class="result">Guest count <span class="num">+0.1%</span> vs. the national system&rsquo;s <span class="num">&minus;1.8%</span><span class="sub">Year to date through October; cost per store visit held at <span style="white-space:nowrap">~$6&ndash;7</span></span></td>
+          </tr>
+          <tr>
+            <td>Regional credit union</td>
+            <td>Application tracking rebuilt so Google sees finished applications, not just starts</td>
+            <td class="result">Completed applications seen by Google <span class="num">~530 &rarr; ~4,900</span><span class="sub">Jan&ndash;Nov, on ~10% more spend; CTR 2.8% &rarr; 4.3%</span></td>
+          </tr>
+          <tr>
+            <td>Elder &amp; injury law firm,<br>13 states</td>
+            <td>Intake CRM connected to Google, Microsoft and Meta with hashed lead data</td>
+            <td class="result"><span class="num">99 signed cases</span> in November on ~$154K in media<span class="sub">Each case traced to its source in a monthly scorecard</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <figure class="chart" aria-label="Credit union: completed applications visible to Google went from about 530 to about 4,900">
+        <p class="cap">Credit union &middot; completed applications Google could see</p>
+        <div class="bars" aria-hidden="true">
+          <div class="bar-row"><span class="bar-label">Before</span><span class="bar-track"><span class="bar before" style="width:10.8%"></span><span class="bar-val">~530</span></span></div>
+          <div class="bar-row"><span class="bar-label">After rebuild</span><span class="bar-track"><span class="bar after" style="width:82%"></span><span class="bar-val strong">~4,900</span></span></div>
+        </div>
+        <p class="foot">Jan&ndash;Nov 2026, on about 10% more spend. Bidding now learns from finished applications, not starts.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>How we work together</h2>
+    <table class="steps">
+      <thead><tr><th>Step</th><th>What you get</th><th class="price">Pricing</th></tr></thead>
+      <tbody>
+        <tr><td>Signal audit</td><td>A 2-week review of your tracking and data flow, with a written fix plan</td><td class="price">Fixed fee, credited toward the build</td></tr>
+        <tr><td>Signal build</td><td>CRM and intake data sent back to the platforms (offline conversions, Enhanced Conversions, Conversions API), call tracking, exclusion lists, plus feeds and alerts that run without monthly CSV uploads. Built with your compliance and IT teams.</td><td class="price">Fixed fee, scoped from the audit</td></tr>
+        <tr><td>Signal review</td><td>You run the account; we watch the feeds and send a monthly scorecard</td><td class="price">Monthly</td></tr>
+        <tr><td>Full management</td><td>We run Google, Microsoft and Meta against your real outcomes, with monthly reporting that ties spend to results</td><td class="price">Monthly, by spend and channels</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="cta">
+    <a class="btn" href="https://fattailads.com/meet" id="cta-meet">Grab 30 minutes<span class="print-only">: fattailads.com/meet</span></a>
+    <span class="alt web-only">or <a href="/work/fat-tail-ads.pdf" id="cta-pdf">download the one-page PDF</a></span>
+  </div>
+  <p class="sig">Austin Lance Butler &middot; Fat Tail Ads &middot; fattailads.com</p>
+</main>
+
+<footer class="bot">
+  <div class="wrap">
+    <span class="foot-brand"><span id="fta-footer-monogram"></span>Fat&nbsp;Tail&nbsp;Ads</span>
+    <span class="muted">&copy; 2026 &middot; Performance Media Consultancy</span>
+  </div>
+</footer>
+
+<script>
+// Fat-tail logomark + curve — same geometry as the main site (src/1.jsx), rendered in vanilla JS.
+(function () {
+  function gaussianBodyPath(width, height, closed) {
+    var base = height - 10, peakY = 10, amp = base - peakY;
+    var bodyStart = width * 0.04, bodyEnd = width * 0.70, mu = width * 0.32, sigma = width * 0.09;
+    var step = (bodyEnd - bodyStart) / 60, pts = [];
+    for (var x = bodyStart; x <= bodyEnd + 0.001; x += step) {
+      var y = base - amp * Math.exp(-((x - mu) * (x - mu)) / (2 * sigma * sigma));
+      pts.push([x, y]);
+    }
+    var d = "M " + pts[0][0].toFixed(2) + " " + pts[0][1].toFixed(2);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += " C " + c1x.toFixed(2) + " " + c1y.toFixed(2) + ", " + c2x.toFixed(2) + " " + c2y.toFixed(2) + ", " + p2[0].toFixed(2) + " " + p2[1].toFixed(2);
+    }
+    if (closed) d += " L " + pts[pts.length - 1][0].toFixed(2) + " " + base + " L " + pts[0][0].toFixed(2) + " " + base + " Z";
+    return { d: d, tailStartX: pts[pts.length - 1][0], baseY: base };
+  }
+  function monogram(size) {
+    var W = 64, H = 58, body = gaussianBodyPath(W, H, false), fill = gaussianBodyPath(W, H, true), baseY = body.baseY;
+    var stroke = "#14120E", tail = "#C8502A", grid = "#D8D0BD";
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" fill="none" style="flex:0 0 auto;display:block">'
+      + '<rect x="0.5" y="0.5" width="63" height="63" rx="2" stroke="' + stroke + '" stroke-width="1" fill="#FBF8F3"/>'
+      + '<line x1="5" y1="' + baseY + '" x2="59" y2="' + baseY + '" stroke="' + grid + '" stroke-width="0.5"/>'
+      + '<path d="' + fill.d + '" fill="' + stroke + '" fill-opacity="0.1"/>'
+      + '<path d="' + body.d + '" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+      + '<path d="M ' + body.tailStartX.toFixed(2) + ' ' + baseY + ' C ' + (W * 0.82) + ' ' + baseY + ', ' + (W * 0.92) + ' ' + baseY + ', 59 ' + baseY + '" stroke="' + tail + '" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="59" cy="' + baseY + '" r="2" fill="' + tail + '"/></svg>';
+  }
+  function curve(width, height) {
+    var body = gaussianBodyPath(width, height, false), fill = gaussianBodyPath(width, height, true), baseY = body.baseY, tailStart = body.tailStartX;
+    var bd = "#14120E", tl = "#C8502A", grid = "#EAE4D6";
+    return '<svg viewBox="0 0 ' + width + ' ' + height + '" width="100%" height="' + height + '" preserveAspectRatio="none" style="display:block">'
+      + '<line x1="0" y1="' + baseY + '" x2="' + width + '" y2="' + baseY + '" stroke="' + grid + '" stroke-width="0.5"/>'
+      + '<path d="' + fill.d + '" fill="' + bd + '" fill-opacity="0.08"/>'
+      + '<path d="' + body.d + '" stroke="' + bd + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+      + '<path d="M ' + tailStart.toFixed(2) + ' ' + baseY + ' C ' + (width * 0.82) + ' ' + baseY + ', ' + (width * 0.92) + ' ' + baseY + ', ' + (width - 2) + ' ' + baseY + '" stroke="' + tl + '" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="' + (width - 2) + '" cy="' + baseY + '" r="2.5" fill="' + tl + '"/></svg>';
+  }
+  var m = document.getElementById('fta-monogram'); if (m) m.innerHTML = monogram(22);
+  var fm = document.getElementById('fta-footer-monogram'); if (fm) fm.innerHTML = monogram(20);
+  var c = document.getElementById('fta-curve'); if (c) c.innerHTML = curve(1160, 120);
+
+  // Measurement: mark that the offer page was viewed (warm-outreach link).
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: 'work_page_view', page_type: 'offer' });
+}());
+</script>
+</body></html>

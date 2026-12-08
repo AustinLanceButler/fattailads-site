@@ -39,7 +39,12 @@ copyFileSync('terms.html', 'dist/terms/index.html');
 mkdirSync('dist/chartwatch/terms', { recursive: true });
 copyFileSync('chartwatch-terms.html', 'dist/chartwatch/terms/index.html');
 // sitemap.xml (indexable pages only) + robots.txt pointing at it. See sitemap.mjs.
+// Unlisted offer + proof page for warm outreach -> /work (noindex), plus its one-page PDF
+// (work/fat-tail-ads.pdf, exported from the page's print styles by scripts/export-work-pdf.sh).
+mkdirSync('dist/work', { recursive: true });
+copyFileSync('work.html', 'dist/work/index.html');
+copyFileSync('work/fat-tail-ads.pdf', 'dist/work/fat-tail-ads.pdf');
 const indexable = indexablePaths(f => readFileSync(f, 'utf8'));
 writeFileSync('dist/sitemap.xml', sitemapXml(indexable));
 writeFileSync('dist/robots.txt', robotsTxt());
-console.log('build complete: dist/app.js + dist/index.html + dist/{meet,connect,connect/beta,connect/v2,connect/admin,connect/about,privacy,terms,chartwatch/terms}/index.html + dist/sitemap.xml (' + indexable.length + ' URLs) + dist/robots.txt');
+console.log('build complete: dist/app.js + dist/index.html + dist/{meet,connect,connect/beta,connect/v2,connect/admin,connect/about,privacy,terms,chartwatch/terms,work}/index.html + dist/sitemap.xml (' + indexable.length + ' URLs) + dist/robots.txt');

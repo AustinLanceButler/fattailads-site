@@ -15,6 +15,7 @@ export const ROUTES = [
   ['/privacy', 'privacy.html'],
   ['/terms', 'terms.html'],
   ['/chartwatch/terms', 'chartwatch-terms.html'],
+  ['/work', 'work.html'],
 ];
 
 export function isIndexable(html) {
